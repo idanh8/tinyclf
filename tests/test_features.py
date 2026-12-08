@@ -1,7 +1,14 @@
 import numpy as np
 import pytest
 
-from tinyclf.features import FEATURE_NAMES, entropy, byte_histogram, printable_ratio, extract
+from tinyclf.features import (
+    FEATURE_NAMES,
+    byte_histogram,
+    entropy,
+    extract,
+    printable_ratio,
+)
+
 
 def test_constant_bytes_zero_entropy():
     assert entropy(b"\x00" * 100) == 0.0

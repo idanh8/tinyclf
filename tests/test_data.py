@@ -3,6 +3,7 @@ import pytest
 
 from tinyclf.data import make_dataset
 
+
 @pytest.mark.parametrize("seed", [0,1,2])
 def test_identical_outputs_data(seed):
     X_1, y_1 = make_dataset(100, seed)
@@ -25,7 +26,7 @@ def test_shapes_data():
     assert y.shape == (100,)
 
 def test_classes_data():
-    X, y = make_dataset(100, 1)
+    _, y = make_dataset(100, 1)
     np.testing.assert_array_equal(np.unique(y), [0, 1])
 
 def test_min_data_size():
