@@ -2,10 +2,12 @@ import numpy as np
 
 FEATURE_NAMES = ["entropy"] + [f"byte_{i}" for i in range(256)] + ["printable_ratio"]
 
-def entropy(data: bytes) -> float:
-    """ Shannon entropy of a byte string. Empty input returns 0.0 """
+def _check_bytes(data) -> None:
     if not isinstance(data, (bytes, bytearray)):
-        raise TypeError(F"expected bytes, got {type(data).__name__}")
+        raise TypeError(f"expected bytes, got {type(data).__name__}")
+
+def entropy(data: bytes) -> float:
+    _check_bytes(data)
     if len(data) == 0:
         return 0.0
     values = np.frombuffer(data, dtype=np.uint8)
@@ -15,8 +17,7 @@ def entropy(data: bytes) -> float:
 
 def byte_histogram(data: bytes) -> np.ndarray:
     """ Share of a file made up of each byte value """
-    if not isinstance(data, (bytes, bytearray)):
-        raise TypeError(F"expected bytes, got {type(data).__name__}")
+    _check_bytes(data)
     if len(data) == 0:
         return np.zeros(256)
     values = np.frombuffer(data, dtype=np.uint8)
@@ -24,8 +25,7 @@ def byte_histogram(data: bytes) -> np.ndarray:
     return counts/len(values)
 
 def printable_ratio(data: bytes) -> float:
-    if not isinstance(data, (bytes, bytearray)):
-        raise TypeError(F"expected bytes, got {type(data).__name__}")
+    _check_bytes(data)
     if len(data) == 0:
         return 0.0
     values = np.frombuffer(data, dtype=np.uint8)
@@ -35,7 +35,6 @@ def printable_ratio(data: bytes) -> float:
 
 def extract(data: bytes) -> np.ndarray:
     """Feature vector in the order of FEATURE_NAMES, as float32."""
-    if not isinstance(data, (bytes, bytearray)):
-        raise TypeError(f"expected bytes, got {type(data).__name__}")
+    _check_bytes(data)
     vector = np.concatenate(([entropy(data)], byte_histogram(data), [printable_ratio(data)]))
     return vector.astype(np.float32)
