@@ -36,5 +36,5 @@ def printable_ratio(data: bytes) -> float:
 def extract(data: bytes) -> np.ndarray:
     """Feature vector in the order of FEATURE_NAMES, as float32."""
     _check_bytes(data)
-    vector = np.concatenate(([entropy(data)], byte_histogram(data), [printable_ratio(data)]))
+    vector = np.concatenate(([printable_ratio(data)], byte_histogram(data), [entropy(data)]))
     return vector.astype(np.float32)
