@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from tinyclf.features import entropy, byte_histogram, printable_ratio
+from tinyclf.features import FEATURE_NAMES, entropy, byte_histogram, printable_ratio, extract
 
 def test_constant_bytes_zero_entropy():
     assert entropy(b"\x00" * 100) == 0.0
@@ -78,3 +78,33 @@ def test_empty_input_gives_zero():
 def test_text_input_raises_type_error():
     with pytest.raises(TypeError):
         printable_ratio("hello")
+
+def test_extract_length_matches_feature_names():
+    assert extract(b"hello").shape == (len(FEATURE_NAMES),)
+
+
+def test_extract_returns_float32():
+    assert extract(b"hello").dtype == np.float32
+
+
+def test_feature_names_are_unique():
+    assert len(set(FEATURE_NAMES)) == len(FEATURE_NAMES)
+
+
+def test_extract_follows_the_documented_order():
+    data = b"hello world\n"
+    vector = extract(data)
+    first_byte = FEATURE_NAMES.index("byte_0")
+    last_byte = FEATURE_NAMES.index("byte_255")
+    assert vector[FEATURE_NAMES.index("entropy")] == pytest.approx(entropy(data), rel=1e-6)
+    np.testing.assert_allclose(vector[first_byte:last_byte + 1], byte_histogram(data), rtol=1e-6)
+    assert vector[FEATURE_NAMES.index("printable_ratio")] == pytest.approx(printable_ratio(data))
+
+
+def test_extract_of_empty_input_is_all_zeros():
+    assert not extract(b"").any()
+
+
+def test_extract_rejects_text():
+    with pytest.raises(TypeError):
+        extract("hello")
