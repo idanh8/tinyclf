@@ -20,3 +20,12 @@ def byte_histogram(data: bytes) -> np.ndarray:
     values = np.frombuffer(data, dtype=np.uint8)
     counts = np.bincount(values, minlength=256)
     return counts/len(values)
+
+def printable_ratio(data: bytes) -> float:
+    if not isinstance(data, (bytes, bytearray)):
+        raise TypeError(F"expected bytes, got {type(data).__name__}")
+    if len(data) == 0:
+        return 0.0
+    values = np.frombuffer(data, dtype=np.uint8)
+    printable = ((values >= 32) & (values <= 126)) | np.isin(values, [9, 10, 13])
+    return float(printable.mean())
