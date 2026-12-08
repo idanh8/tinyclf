@@ -1,4 +1,5 @@
 import numpy as np
+
 from tinyclf.features import FEATURE_NAMES, extract
 
 _TEXT_ALPHABET = np.frombuffer(b"abcdefghijklmnopqrstuvwxyz      .,\n", dtype=np.uint8)
