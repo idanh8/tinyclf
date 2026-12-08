@@ -10,3 +10,13 @@ def entropy(data: bytes) -> float:
     counts = np.bincount(values, minlength=256)
     p = counts[counts > 0] / len(values)
     return float(-(p*np.log2(p)).sum())
+
+def byte_histogram(data: bytes) -> np.ndarray:
+    """ Share of a file made up of each byte value """
+    if not isinstance(data, (bytes, bytearray)):
+        raise TypeError(F"expected bytes, got {type(data).__name__}")
+    if len(data) == 0:
+        return np.zeros(256)
+    values = np.frombuffer(data, dtype=np.uint8)
+    counts = np.bincount(values, minlength=256)
+    return counts/len(values)
